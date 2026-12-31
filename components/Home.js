@@ -2,7 +2,7 @@ import { LEVELS, average, clock, dueIn, isNew, nextDue, nextSkill, reviewList } 
 import { STATUS } from './parts'
 import Install from './Install'
 
-const COURSES = [['fund', 'මූලික ගණිතය'], ['quad', 'වර්ගජ සමීකරණ']]
+const COURSES = [['fund', 'මූලික ගණිතය'], ['quad', 'වර්ගජ සමීකරණ'], ['exam', 'විභාග පුහුණුව']]
 
 export default function Home({ S, C, act, ready }) {
   const P = S.p[S.ch], nx = nextSkill(S), due = dueIn(S), none = isNew(S), wait = nextDue(S), begun = S.sol > 0 || !none
@@ -28,7 +28,7 @@ export default function Home({ S, C, act, ready }) {
       {wait > 0 && <p className="note">ඊළඟ පුනරීක්ෂණය: {wait === 1 ? 'හෙට' : `තව දින ${wait}කින්`}</p>}
       <Install />
       <p className="note">ඔබේ ප්‍රගතිය සහ ගත වූ කාලය මේ දුරකථනයේ පමණක් තබා ගන්නවා. කාටවත් යවන්නේ නැහැ.</p>
-      {begun && (S.ask ? <><p>පාඨමාලා දෙකේම සියලු ප්‍රගතිය මකන්නද?</p><div className="row"><button className="sec" onClick={() => act('wipe')}>ඔව්, මකන්න</button><button className="sec" onClick={() => act('ask', 0)}>නැහැ</button></div></>
+      {begun && (S.ask ? <><p>පාඨමාලා සියල්ලේම ප්‍රගතිය මකන්නද?</p><div className="row"><button className="sec" onClick={() => act('wipe')}>ඔව්, මකන්න</button><button className="sec" onClick={() => act('ask', 0)}>නැහැ</button></div></>
         : <button className="sec" onClick={() => act('ask', 1)}>මුල සිට පටන් ගන්න</button>)}
     </main>
   </>

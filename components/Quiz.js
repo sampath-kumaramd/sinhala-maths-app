@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LEVELS, NEED, spent } from '../lib/engine'
-import { Clock, Fig, Maths, Text, Top, Work, useShow } from './parts'
+import { Clock, Fig, Maths, Table, Text, Top, Work, useShow } from './parts'
 
 const TITLE = { diag: 'පරීක්ෂාව', gap: 'හිස්තැන් පුරවන්න', review: 'මිශ්‍ර පුනරීක්ෂණය' }
 
@@ -45,7 +45,7 @@ export default function Quiz({ S, C, act }) {
     <main className="w">
       <p className="note">{solo ? `${k.name}: ${LEVELS[s.lv]}` : TITLE[s.mode] + (s.mode === 'gap' ? ': ' + k.name : '')}</p>
       <Text as="p" t={q.ask} />
-      <div className="paper">{q.show && <Maths as="div" className="m q" t={q.show} />}{q.tpl.map((l, i) => <Line key={i} t={l} s={s} act={act} />)}</div>
+      <div className="paper">{q.show && <Maths as="div" className="m q" t={q.show} />}{q.tab && <Table rows={q.tab} />}{q.tpl.map((l, i) => <Line key={i} t={l} s={s} act={act} />)}</div>
       <div aria-live="polite">
         {!s.done && s.hint > 0 && <div className="fb"><b>ඉඟිය</b>{q.hints.slice(0, s.hint).map(h => <Text as="p" key={h} t={h} />)}</div>}
         {!s.done && s.msg && <div className="fb bad"><b>තව ටිකයි</b><Text as="p" t={s.msg} /></div>}

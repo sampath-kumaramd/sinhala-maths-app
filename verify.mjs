@@ -3,6 +3,7 @@
 import { check } from './lib/maths.js'
 import * as fund from './lib/fundamentals.js'
 import * as quad from './lib/quadratics.js'
+import * as exam from './lib/exam.js'
 import { act, average, clock, fresh } from './lib/engine.js'
 
 const PER_LEVEL = 600
@@ -80,7 +81,73 @@ function checkQuad(p) {
     if (p.t === 3) A(f[1] * (x + f[0]) + f[2] * x === f[3], 'shop ' + id) }
 }
 
-for (const [C, run] of [[fund, checkFund], [quad, checkQuad]]) {
+// Exam practice. Nothing here uses the chapter's own formulas: each question is read as a student reads it, then solved the long way,
+// by adding year by year, writing out every term, trying every value or listing every outcome.
+function checkExam(p) {
+  const [q, id] = common(exam, p), ans = q.ans, ok = (c, m) => A(c, m + ' ' + id), same = l => ok(ans.length === l.length && l.every((v, i) => near(v, ans[i])), `answer ${l} expected, app says ${ans}:`)
+  const tidy = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1'), val = (s, x, y) => ev(tidy(s), x, y)
+  const nums = [...q.ask.matchAll(/`([^`]*\d[^`]*)`/g)].map(m => +tidy(m[1].split('=').pop()).replace('−', '-').replace('%', '')), rows = (q.tab || []).slice(1).map(r => r.map(c => c.split(' – ').map(v => +v.replace('−', '-'))))
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), total = a => a.reduce((x, y) => x + y, 0), low = ([a, b]) => { let g = a; while (a % g || b % g) g--; return [a / g, b / g] }
+  const S = p.s, gap = p.t === 'gap'
+  // every line of working is true
+  for (const [l] of q.steps) if (l.includes('=') && !/[xy]/.test(l)) { const [a, ...b] = l.split('='); for (const c of b) ok(near(val(a), val(c)), 'line ' + l) }
+  for (const t of [...q.hints, ...q.steps.map(s => s[1])]) for (const [, l] of t.matchAll(/`([^`]*=[^`]*)`/g)) if (!/[a-zA-Z∪∩]/.test(l)) { const [a, b] = l.split('='); ok(near(val(a), val(b)), 'line ' + l) }
+  if (gap) for (const l of q.tpl.map(t => fill(t, ans)).filter(l => /^[\d×+÷ ]+=[\d ]+$/.test(l))) { const [a, b] = l.split('='); ok(near(val(a), val(b)), 'gap line ' + l) }
+
+  if (S === 0) {
+    if (gap || p.t === 0) { const [P, r, T] = nums; let i = 0; for (let y = 0; y < T; y++) i += P * r / 100; same(gap ? [P * r / 100, i, P + i] : [i, P + i]) }
+    if (p.t === 1) { const [F, r, I] = nums; ok(I > F, 'income above the free part'); same([(I - F) / 100 * r]) }
+    if (p.t === 2) { const [m, V, d] = nums; let k = 0, left = V; while (left >= m) { left -= m; k++ } ok(left === 0, 'whole shares'); same([k, k * d]) }
+    if (p.t === 3) { const [P, r, T] = nums; let b = P; const each = range(1, T).map(() => { const i = b * r / 100; b += i; return i }); same([...each, b]) }
+    if (p.t === 4) { const [r, D] = nums; ok(near(ans[0] * r / 100, D), 'duty') }
+  }
+  if (S === 1) {
+    const t = gap ? 0 : p.t, shown = (q.show || `${nums[0]}, ${nums[0] + nums[1]}, …`).split(', ').filter(v => v !== '…').map(v => +v.replace('−', '-')), geo = t > 3
+    const next = geo ? v => v * shown[1] / shown[0] : v => v + shown[1] - shown[0]
+    for (let i = 1; i < shown.length; i++) ok(near(next(shown[i - 1]), shown[i]), 'shown terms')
+    const terms = [shown[0]]; while (terms.length < 40) terms.push(next(terms.at(-1)))
+    const k = t === 2 ? nums[2] : nums[0]
+    if (gap) same([shown[1] - shown[0], k - 1, terms[k - 1]])
+    else if (t === 3) same([terms.indexOf(nums[0]) + 1])
+    else same(t === 0 ? [shown[1] - shown[0], terms[k - 1]] : t === 4 ? [shown[1] / shown[0], terms[k - 1]] : [terms[k - 1], total(terms.slice(0, k))])
+  }
+  if (S === 2) {
+    const shop = p.t === 1, eqs = shop ? [nums.slice(0, 3), nums.slice(3, 6)].map(([a, b, c]) => `${a}x + ${b}y = ${c}`) : q.show.split('<br>'), [x, y] = ans.slice(-2)
+    const at = (l, x, y) => { const [a, b] = l.split('='); return val(a, x, y) - val(b, x, y) }
+    for (const l of eqs) ok(near(at(l, x, y), 0), 'solution fits ' + l)
+    const [[a, b], [c, d]] = eqs.map(l => [at(l, 1, 0) - at(l, 0, 0), at(l, 0, 1) - at(l, 0, 0)]); ok(!near(a * d, b * c), 'one solution only')
+    for (const [l] of q.steps) ok(near(at(l, x, y), 0), 'step ' + l)
+    if (gap) ok(ans[1] === ans[0] * ans[2], 'gap')
+  }
+  if (S === 3) {
+    const true_ = (l, x) => { const [, a, o, b] = l.match(/^(.*?) ([<≤>≥]) (.*)$/), d = val(a, x) - val(b, x); return near(d, 0) ? '≤≥'.includes(o) : (d < 0) === '<≤'.includes(o) }
+    const all = range(-60, 60), fits = all.filter(x => true_(q.show, x)), half = range(-120, 120).map(v => v / 4)
+    for (const [l] of q.steps) if (/[<≤>≥]/.test(l)) ok(half.every(x => true_(l, x) === true_(q.show, x)), 'step ' + l)
+    for (const [, l] of q.hints.join(' ').matchAll(/`([^`]*[<≤>≥][^`]*)`/g)) ok(half.every(x => true_(l, x) === true_(q.show, x)), 'hint ' + l)
+    if (p.t === 1) { const five = fits.filter(x => Math.abs(x) <= 5); ok(ans[1] === five.length, 'count'); ok(q.steps.at(-1)[0] === five.map(x => x < 0 ? '−' + -x : '' + x).join(', '), 'list'); const [a, b] = q.show.split(/ [<≤>≥] /); ok(near(val(a, ans[0]), val(b)), 'boundary') }
+    else { const largest = fits.includes(-60); ok(ans.at(-1) === (largest ? Math.max(...fits) : Math.min(...fits)), 'whole number'); ok(q.ask.includes('විශාලතම') === largest || gap, 'largest or smallest')
+      ok(half.every(x => true_(fill(q.tpl.at(-2), ans), x) === true_(q.show, x)), 'solution') }
+  }
+  if (S === 4) {
+    if (gap || p.t < 2) { // build the two sets person by person
+      const [N, a, b, c] = gap ? nums : p.t ? [nums[0], nums[1], nums[2], ans[0]] : [99, nums[0], nums[1], nums[2]]
+      const X = new Set(range(1, a)), Y = new Set(range(a - c + 1, a - c + b)), either = new Set([...X, ...Y]).size, only = [...X].filter(v => !Y.has(v)).length
+      ok([...X].filter(v => Y.has(v)).length === c && c >= 0, 'both')
+      if (gap) same([only, [...Y].filter(v => !X.has(v)).length, either, N - either]); else if (p.t) { ok(N - either === nums[3], 'neither'); same([c, only]) } else same([either, only])
+      if (q.fig) { const seen = [...q.fig.matchAll(/<text[^>]*>(\d+)</g)].map(m => +m[1]); ok(seen[0] === only && seen[1] === c && seen[2] === b - c, 'picture') }
+    } else { // list every outcome
+      const [r, b] = nums, bag = range(1, r + b), red = v => v <= r, back = !q.ask.includes('නොදමා')
+      const outs = p.t === 2 ? bag.map(v => [v]) : bag.flatMap(u => bag.filter(v => back || v !== u).map(v => [u, v])); same(low([outs.filter(o => o.every(red)).length, outs.length]))
+    }
+  }
+  if (S === 5) { // write out the whole list of data
+    const grouped = rows[0][0].length === 2, data = rows.flatMap(r => Array(r.at(-1)[0]).fill(grouped ? (r[0][0] + r[0][1]) / 2 : r[0][0])), N = data.length, M = total(data) / N
+    if (p.t === 2) { const [A0, , K] = nums; rows.forEach(r => ok((r[0][0] + r[0][1]) / 2 - A0 === r[1][0], 'd column')); same([total(data.map(v => v - A0)), M, M * K]) }
+    else same(p.t === 1 ? [data[0], total(data), M] : [N, total(data), M])
+  }
+}
+
+for (const [C, run] of [[fund, checkFund], [quad, checkQuad], [exam, checkExam]]) {
   A(C.SKILLS.length === C.GAPS.length && C.SKILLS.length === C.TEST.length, C.id + ' needs one gap question and one test question per lesson')
   C.SKILLS.forEach((k, s) => {
     run({ s, t: 'gap' }); k.ex.forEach(run); A(k.ex.length === 3, `${C.id} lesson ${s} needs one example per level`); run(C.TEST[s])
