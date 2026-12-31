@@ -8,7 +8,7 @@ import Done from '../components/Done'
 
 const SCREENS = { home: Home, learn: Learn, quiz: Quiz, done: Done }
 // Later chapters are separate files, fetched only when a student opens that course.
-const CHAPTERS = { quad: () => import('../lib/quadratics') }
+const CHAPTERS = { quad: () => import('../lib/quadratics'), exam: () => import('../lib/exam') }
 
 export default function App() {
   const [S, setS] = useState(fresh), [ready, setReady] = useState(false)

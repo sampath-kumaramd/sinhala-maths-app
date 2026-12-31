@@ -33,7 +33,7 @@ Next.js with the Pages Router, chosen because it sends about 20 KB less than the
 
 | File | What it holds |
 | --- | --- |
-| `lib/fundamentals.js`, `lib/quadratics.js` | One chapter each: lessons, questions, hints and feedback. No page code |
+| `lib/fundamentals.js`, `lib/quadratics.js`, `lib/exam.js` | One chapter each: lessons, questions, hints and feedback. No page code |
 | `lib/maths.js` | How numbers are written, and `check(q, v)`, which marks answers |
 | `lib/engine.js` | How a student moves through the app, and saved progress. `act()` takes a state and returns a new one |
 | `components/`, `pages/index.js` | The screens. They only draw the state |
@@ -53,9 +53,13 @@ Each chapter file exports the same things:
 
 In text, `` `backticks` `` mark maths. In `tpl`, `{0}` is an answer box, `{+0}` shows its own sign, and `{0}⁄{1}` is a fraction. Use the real minus sign `−`, not a hyphen, and `⁄` for fractions.
 
+A question may also have `tab`, a small table shown above the answer boxes: the first row is the heading.
+
+The topics in `exam.js` come from past papers: see `docs/past-papers.md`. Write new questions in the style of the papers; never copy one. Its check in `verify.mjs` solves each question from the printed text without using the chapter's formulas. Keep it that way.
+
 `why()` should name the likely mistake, such as a lost sign. That feedback is the main value of the app, so do not replace it with "wrong, try again".
 
-To add a chapter: copy the shape of `fundamentals.js`, its progress to `fresh()` and `load()` in `engine.js`, its button to `COURSES` in `Home.js`, its import to `CHAPTERS` in `pages/index.js` so that it loads separately, and its own checks to `verify.mjs`.
+To add a chapter: copy the shape of `fundamentals.js`, its progress to `fresh()` and `load()` (old saved progress will not have it) in `engine.js`, its button to `COURSES` in `Home.js`, its import to `CHAPTERS` in `pages/index.js` so that it loads separately, and its own checks to `verify.mjs`.
 
 ### How a student moves through it
 

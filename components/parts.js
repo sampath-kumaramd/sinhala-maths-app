@@ -10,6 +10,9 @@ export const Text = ({ t, ...p }) => <H t={html(t)} {...p} />
 export const Maths = ({ t, className = 'm', ...p }) => <H t={maths(t)} className={className} {...p} />
 export const Fig = ({ svg }) => <H as="div" className="fig" t={svg} />
 
+// Frequency table. The first row is the heading.
+export const Table = ({ rows: [head, ...rows] }) => <table className="tab"><thead><tr>{head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{rows.map(r => <tr key={r[0]}>{r.map((c, i) => <td key={i} className="m">{c}</td>)}</tr>)}</tbody></table>
+
 export const Clock = ({ ms }) =>
   <span className="clock"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="M10 5.500V10l3 2" /></svg><span className="sr">ගත වූ කාලය </span>{clock(ms)}</span>
 
