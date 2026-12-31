@@ -1,6 +1,6 @@
 # What the O/L maths papers ask
 
-Read 31 December 2026, to choose the lessons in `lib/exam.js`. No question in the app is copied from a paper: only the topics and the style were used.
+Read 31 December 2026, to choose the lessons in `lib/exam.js`. No question in the app is copied from a paper: only the topics and the style were used. The lessons are now part of the grade 10 section, and their grade 11 questions wait for that section (`docs/syllabus.md`).
 
 ## What was read
 

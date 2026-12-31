@@ -4,7 +4,9 @@ import { check } from './lib/maths.js'
 import * as fund from './lib/fundamentals.js'
 import * as quad from './lib/quadratics.js'
 import * as exam from './lib/exam.js'
-import { act, average, clock, fresh } from './lib/engine.js'
+import basics from './lib/basics.js'
+import grade10 from './lib/grade10.js'
+import { SIZE, act, average, clock, fresh, load } from './lib/engine.js'
 
 const PER_LEVEL = 600
 const ev = (s, x = 0, y = 0) => {
@@ -154,18 +156,38 @@ for (const [C, run] of [[fund, checkFund], [quad, checkQuad], [exam, checkExam]]
     for (let lv = 0; lv < 3; lv++) { const seen = new Set(); for (let i = 0; i < PER_LEVEL; i++) { const p = C.gen(s, lv); seen.add(JSON.stringify(p)); run(p) } A(seen.size >= 12, `${C.id} lesson ${s} level ${lv} has only ${seen.size} different questions`) }
   })
 }
+// Grade 11 questions that are written but not shown yet
+for (const s of exam.LATER) for (let i = 0; i < PER_LEVEL; i++) checkExam(exam.later(s))
+// Grade 10 must not show grade 11 work: shares and compound interest, geometric progressions, x on both sides, taking twice without putting back
+for (const q of [exam.TEST, exam.SKILLS.map(k => k.ex), Array.from({ length: 6 * 3 * PER_LEVEL }, (_, i) => exam.gen(i % 6, Math.floor(i / 6) % 3))].flat(2)) A(!(q.s === 0 && [2, 3].includes(q.t) || q.s === 1 && q.t > 3 || q.s === 3 && q.r || q.s === 4 && q.t === 3), 'grade 11 question in grade 10 ' + JSON.stringify(q))
+// The sections keep every lesson together with its own questions
+for (const C of [basics, grade10]) {
+  A(C.SKILLS.length === SIZE[C.id] && C.TEST.length === SIZE[C.id], 'size of section ' + C.id)
+  C.SKILLS.forEach((k, s) => { A(k.pre === null || k.pre < s, 'lesson before ' + k.name)
+    for (const q of [C.TEST[s], { s, t: 'gap' }, ...k.ex, ...[0, 1, 2].map(lv => C.gen(s, lv))]) { const b = C.build(q); A(q.s === s && check(b, b.ans).every(Boolean), 'section question ' + JSON.stringify(q)) } })
+}
+// Progress from before the sections moves to the right lessons
+{
+  const box = {}, k = (st, box) => ({ st, lv: 1, box, due: 9 }), row = b => Array.from({ length: 6 }, (_, i) => k('strong', b + i)); globalThis.localStorage = { getItem: x => box[x] ?? null }
+  A(load().v === 'start' && load().p.base.length === 9, 'first visit')
+  box['ganitha-gama-2'] = JSON.stringify({ nick: 'අ', sol: 4, p: { fund: row(0), quad: row(10), exam: row(20) } }); let S = load()
+  A(S.v === 'start' && S.name === 'අ' && S.sol === 4, 'old student is asked for a grade')
+  A(S.p.base.map(x => x.box).join() === '0,1,2,3,4,5,10,11,12' && S.p.g10.map(x => x.box).join() === '13,14,15,20,21,22,23,24,25', 'old progress in the right lessons')
+  delete box['ganitha-gama-2']; box['ganitha-piyawara-1'] = JSON.stringify({ sk: row(30) }); A(load().p.g10[0].box === 33 && load().p.g10[0].lv === 3, 'progress from the first app')
+  box['ganitha-piyawara-2'] = JSON.stringify(act(load(), basics, 'enter', { name: ' අමල් ', grade: 10 })); S = load(); A(S.v === 'home' && S.name === 'අමල්' && S.grade === 10, 'returning student')
+}
 // The question clock: hints and second tries count, time away from the app and reading the answer do not.
 {
   const real = Date.now; let t = 1e12; Date.now = () => t
-  const wait = s => { t += s * 1000 }, type = (S, v) => { v.forEach((x, i) => { S = act(S, fund, 'slot', i); for (const c of (x < 0 ? '−' : '') + Math.abs(x)) S = act(S, fund, 'key', c) }); return S }
-  let S = fresh(); S.p.fund[0].lv = 1                        // straight to questions alone
-  S = act(act(S, fund, 'learn', 0), fund, 'level', 0); S = act(S, fund, 'practise')
-  const right = () => fund.build(S.se.q).ans
-  wait(10); S = act(S, fund, 'pause'); wait(300); S = act(S, fund, 'resume'); wait(5)
-  S = act(type(S, right()), fund, 'check'); wait(60); S = act(S, fund, 'pause'); S = act(S, fund, 'resume'); S = act(S, fund, 'next')
-  A(S.p.fund[0].tm[0][0] === 1 && S.p.fund[0].tm[0][1] === 15000, 'clock: 15 s expected, got ' + S.p.fund[0].tm)
-  S = act(type(S, right().map(x => x + 1)), fund, 'check'); wait(20); S = act(S, fund, 'hint'); wait(5); S = act(type(S, right()), fund, 'check')
-  A(average(S.p.fund[0], 0) === 20000 && average(S.p.fund[0]) === 20000 && average(S.p.fund[1]) === null, 'clock: average of 15 s and 25 s')
+  const wait = s => { t += s * 1000 }, type = (S, v) => { v.forEach((x, i) => { S = act(S, basics, 'slot', i); for (const c of (x < 0 ? '−' : '') + Math.abs(x)) S = act(S, basics, 'key', c) }); return S }
+  let S = fresh(); S.p.base[0].lv = 1                        // straight to questions alone
+  S = act(act(S, basics, 'learn', 0), basics, 'level', 0); S = act(S, basics, 'practise')
+  const right = () => basics.build(S.se.q).ans
+  wait(10); S = act(S, basics, 'pause'); wait(300); S = act(S, basics, 'resume'); wait(5)
+  S = act(type(S, right()), basics, 'check'); wait(60); S = act(S, basics, 'pause'); S = act(S, basics, 'resume'); S = act(S, basics, 'next')
+  A(S.p.base[0].tm[0][0] === 1 && S.p.base[0].tm[0][1] === 15000, 'clock: 15 s expected, got ' + S.p.base[0].tm)
+  S = act(type(S, right().map(x => x + 1)), basics, 'check'); wait(20); S = act(S, basics, 'hint'); wait(5); S = act(type(S, right()), basics, 'check')
+  A(average(S.p.base[0], 0) === 20000 && average(S.p.base[0]) === 20000 && average(S.p.base[1]) === null, 'clock: average of 15 s and 25 s')
   A(S.se.times.map(x => x.how).join() === 'clean,ok', 'clock: one entry per question')
   A(clock(65400) === '1:05' && clock(59600) === '1:00', 'clock: how a time is written')
   Date.now = real
