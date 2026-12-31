@@ -11,6 +11,7 @@ Last updated 31 December 2026.
 - Begin with basic fundamentals, chosen from the weak points in the research.
 - Each lesson has more questions, going from easy to hard, so that students feel they understand that section better.
 - Build it with Next.js as an app that installs on the phone, kept simple so it loads fast.
+- Add light and effects so the flat village looks somewhat 3D.
 - The number pad has separate + and − keys.
 - This app has its own repo, public so that GitHub Pages can publish it for free. It is separate from the owner's Grade 10 maths story game (`grade-10-maths`).
 
