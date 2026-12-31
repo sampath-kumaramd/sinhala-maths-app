@@ -23,6 +23,10 @@ node verify.js     # run after any change to the maths; must say "0 bad"
 - **Be kind about mistakes.** Give a hint before the answer and say what went wrong. No timers or public scores.
 - **Work on a branch and let the owner merge.** Never commit secrets, student data or textbook scans.
 
+## Publishing
+
+Every push to `main` checks the maths and then puts the app online through `.github/workflows/pages.yml`, at https://sampath-kumaramd.github.io/sinhala-maths-app/. A maths mistake stops it. Only `ganitha-gama.html` is published, as `index.html`; if the app ever needs a second file, add it to that workflow.
+
 ## How the app is built
 
 One HTML file, `ganitha-gama.html`, with no build step and no libraries. Open it in a browser to run it. The owner has not reviewed the village look or its name yet, so both may change.
