@@ -3,3 +3,5 @@ node_modules
 out
 .DS_Store
 .vercel
+# written by next dev
+AGENTS.md
