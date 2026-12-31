@@ -8,7 +8,7 @@ Last updated 31 December 2026.
 - Start with maths. The app is in Sinhala.
 - Keep it simple so it loads where the signal is weak.
 - Make it attractive, so that students "feel to live in there".
-- This app has its own private repo, separate from the owner's Grade 10 maths story game (`grade-10-maths`).
+- This app has its own repo, public so that GitHub Pages can publish it for free. It is separate from the owner's Grade 10 maths story game (`grade-10-maths`).
 
 ## Assumed, not confirmed
 
@@ -20,6 +20,7 @@ Last updated 31 December 2026.
 ## Where things stand
 
 - One chapter in six steps, set in a village that comes to life as the student learns.
+- Published with GitHub Pages at https://sampath-kumaramd.github.io/sinhala-maths-app/
 - No student has tried the app, and no maths teacher has checked its Sinhala.
 
 ## Open questions
@@ -27,7 +28,6 @@ Last updated 31 December 2026.
 1. Which topic comes next? Ask which one students find hardest.
 2. Should it install on the phone and work fully offline?
 3. Who will check the Sinhala maths wording?
-4. Which plain website will host it? The claude.ai page adds its own loading weight, so it is a poor test of a weak signal.
 
 ## Suggested next steps
 
