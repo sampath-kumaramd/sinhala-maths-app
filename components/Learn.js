@@ -1,23 +1,28 @@
-import { PLACES } from '../lib/art'
 import { LEVELS } from '../lib/engine'
-import { Art, Maths, Say, Scene, Text, Top, Work } from './parts'
+import { Fig, Maths, Text, Top, Work, useShow } from './parts'
 
-export default function Learn({ S, C, t, act }) {
-  const k = C.SKILLS[S.i], q = C.build(k.ex[S.lv]), mine = S.p[S.ch][S.i], end = S.step >= q.steps.length
+// One thing at a time: the idea first, then the worked example, one step per tap.
+export default function Learn({ S, C, act }) {
+  const k = C.SKILLS[S.i], q = C.build(k.ex[S.lv]), mine = S.p[S.ch][S.i], n = q.steps.length, end = S.step >= n
+  useShow([S.step])
   return <>
-    <Top title={`${PLACES[S.ch][S.i].n}: ${k.name}`} act={act} /><Scene S={S} t={t} i={S.i} />
+    <Top act={act} bar={[S.step + 1, n + 1]} />
     <main className="w">
-      <Say><Text t={k.idea} /></Say>
-      <div className="levels" role="group" aria-label="මට්ටම තෝරන්න">{LEVELS.map((l, i) => <button key={l} className={(S.lv === i ? 'now' : '') + (mine.lv > i ? ' full' : '')} aria-pressed={S.lv === i} onClick={() => act('level', i)}>{l}<small>{mine.lv > i ? '★ ඉවරයි' : '☆'}</small></button>)}</div>
-      <h2>උදාහරණය</h2>
-      <div className="paper">{q.ask && <Text as="div" t={q.ask} style={{ fontSize: 17, lineHeight: 1.6 }} />}{q.show && <Maths as="div" className="m q" t={q.show} />}</div>
-      {q.fig && <Art className="fig" svg={q.fig} />}
-      <Work steps={q.steps.slice(0, S.step)} />
+      <h2>{k.name}</h2>
+      {S.step === 0 ? <>
+        <Text as="p" className="idea" t={k.idea} />
+        {mine.lv > 0 && <><p className="note">මට්ටම තෝරන්න</p><div className="levels" role="group" aria-label="මට්ටම තෝරන්න">{LEVELS.map((l, i) => <button key={l} aria-pressed={S.lv === i} onClick={() => act('level', i)}>{l}{mine.lv > i && ' ✓'}</button>)}</div></>}
+      </> : <>
+        <p className="note">උදාහරණය: {LEVELS[S.lv]}</p>
+        <div className="paper">{q.ask && <Text as="p" t={q.ask} />}{q.show && <Maths as="div" className="m q" t={q.show} />}</div>
+        {q.fig && <Fig svg={q.fig} />}
+        <Work steps={q.steps.slice(0, S.step)} />
+      </>}
     </main>
     <div className="dock"><div className="w row">
       {!end && mine.lv > 0 && <button className="sec" onClick={() => act('practise')}>ප්‍රශ්න වලට</button>}
-      {end ? <button className="go" onClick={() => act('practise')}>{S.lv === 0 && mine.lv === 0 ? 'දැන් එකට කරමු' : `${LEVELS[S.lv]} ප්‍රශ්න කරමු`}</button>
-        : <button className="go" onClick={() => act('step')}>{S.step ? 'ඊළඟ පියවර' : 'පළමු පියවර බලන්න'}</button>}
+      {end ? <button className="go" onClick={() => act('practise')}>ප්‍රශ්න කරමු</button>
+        : <button className="go" onClick={() => act('step')}>{S.step ? 'ඊළඟ පියවර' : 'උදාහරණයක් බලමු'}</button>}
     </div></div>
   </>
 }
