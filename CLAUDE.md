@@ -76,6 +76,8 @@ The first visit saves every file on the phone, and later visits open from there.
 ### Changing the village
 
 - Each place drawing takes one value: alive or still grey. A place stays alive once learned. Mistakes never take anything away.
+- Light always comes from the left. `SHAPE` in `lib/art.js` holds the outline of each building; `solid()` and `cast()` make its side faces and shadow from that, so a new building needs an outline there, or `[]` if it is not a solid shape.
+- `village()` returns three layers, far, land and near. `useDepth` in `Home.js` moves whole layers when the phone tilts, the page scrolls or the mouse moves. Animate whole layers only, never shapes inside a drawing, and avoid blur and filters, so that slow phones stay smooth.
 - The parrot, ගිරා, gives the hints. The sky follows the phone's clock, so check a visual change by day and by night.
 
 ## Keeping these documents right
