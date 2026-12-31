@@ -10,6 +10,6 @@ export default function Install() {
     addEventListener('beforeinstallprompt', got); addEventListener('appinstalled', gone)
     return () => { removeEventListener('beforeinstallprompt', got); removeEventListener('appinstalled', gone) }
   }, [])
-  if (ask) return <button className="sec" onClick={async () => { ask.prompt(); await ask.userChoice; window.installAsk = null; setAsk(null) }}>ගම දුරකථනයට දාගන්න</button>
-  return ios ? <p className="note">ගම දුරකථනයට දාගන්න: Safari හි Share බොත්තම ඔබා, “Add to Home Screen” තෝරන්න.</p> : null
+  if (ask) return <button className="sec" onClick={async () => { ask.prompt(); await ask.userChoice; window.installAsk = null; setAsk(null) }}>යෙදුම දුරකථනයට දාගන්න</button>
+  return ios ? <p className="note">යෙදුම දුරකථනයට දාගන්න: Safari හි Share බොත්තම ඔබා, “Add to Home Screen” තෝරන්න.</p> : null
 }

@@ -3,6 +3,7 @@
 import { check } from './lib/maths.js'
 import * as fund from './lib/fundamentals.js'
 import * as quad from './lib/quadratics.js'
+import { act, average, clock, fresh } from './lib/engine.js'
 
 const PER_LEVEL = 600
 const ev = (s, x = 0, y = 0) => {
@@ -85,6 +86,22 @@ for (const [C, run] of [[fund, checkFund], [quad, checkQuad]]) {
     run({ s, t: 'gap' }); k.ex.forEach(run); A(k.ex.length === 3, `${C.id} lesson ${s} needs one example per level`); run(C.TEST[s])
     for (let lv = 0; lv < 3; lv++) { const seen = new Set(); for (let i = 0; i < PER_LEVEL; i++) { const p = C.gen(s, lv); seen.add(JSON.stringify(p)); run(p) } A(seen.size >= 12, `${C.id} lesson ${s} level ${lv} has only ${seen.size} different questions`) }
   })
+}
+// The question clock: hints and second tries count, time away from the app and reading the answer do not.
+{
+  const real = Date.now; let t = 1e12; Date.now = () => t
+  const wait = s => { t += s * 1000 }, type = (S, v) => { v.forEach((x, i) => { S = act(S, fund, 'slot', i); for (const c of (x < 0 ? '−' : '') + Math.abs(x)) S = act(S, fund, 'key', c) }); return S }
+  let S = fresh(); S.p.fund[0].lv = 1                        // straight to questions alone
+  S = act(act(S, fund, 'learn', 0), fund, 'level', 0); S = act(S, fund, 'practise')
+  const right = () => fund.build(S.se.q).ans
+  wait(10); S = act(S, fund, 'pause'); wait(300); S = act(S, fund, 'resume'); wait(5)
+  S = act(type(S, right()), fund, 'check'); wait(60); S = act(S, fund, 'pause'); S = act(S, fund, 'resume'); S = act(S, fund, 'next')
+  A(S.p.fund[0].tm[0][0] === 1 && S.p.fund[0].tm[0][1] === 15000, 'clock: 15 s expected, got ' + S.p.fund[0].tm)
+  S = act(type(S, right().map(x => x + 1)), fund, 'check'); wait(20); S = act(S, fund, 'hint'); wait(5); S = act(type(S, right()), fund, 'check')
+  A(average(S.p.fund[0], 0) === 20000 && average(S.p.fund[0]) === 20000 && average(S.p.fund[1]) === null, 'clock: average of 15 s and 25 s')
+  A(S.se.times.map(x => x.how).join() === 'clean,ok', 'clock: one entry per question')
+  A(clock(65400) === '1:05' && clock(59600) === '1:00', 'clock: how a time is written')
+  Date.now = real
 }
 console.log(`${N} checks, ${bad.size} bad`)
 if (bad.size) { console.log([...bad].slice(0, 20).join('\n')); process.exit(1) }
