@@ -16,6 +16,10 @@ export const Table = ({ rows: [head, ...rows] }) => <table className="tab"><thea
 export const Clock = ({ ms }) =>
   <span className="clock"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="M10 5.500V10l3 2" /></svg><span className="sr">ගත වූ කාලය </span>{clock(ms)}</span>
 
+// The same drawing as public/icon.svg
+export const Logo = ({ size }) => <svg className="logo" viewBox="0 0 100 100" width={size} height={size} aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0b7a5b" />
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M22 74h16V60h16V46h16" stroke="#fff" strokeWidth="10" /><path d="M70 46V21" stroke="#ffc62e" strokeWidth="6" /><path d="M70 20l18 7.500-18 7.500z" fill="#ffc62e" stroke="#ffc62e" strokeWidth="3" /></g></svg>
+
 // bar is [done, all]
 export const Top = ({ act, bar, children }) =>
   <div className="top"><div className="w">

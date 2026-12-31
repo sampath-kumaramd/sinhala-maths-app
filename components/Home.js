@@ -1,5 +1,5 @@
 import { LEVELS, average, clock, dueIn, isNew, nextDue, nextSkill, reviewList } from '../lib/engine'
-import { STATUS } from './parts'
+import { Logo, STATUS } from './parts'
 
 const SECTIONS = [['base', 'මූලික පාඩම්', '6–9 ශ්‍රේණි'], ['g10', '10 ශ්‍රේණිය'], ['g11', '11 ශ්‍රේණිය', 'ළඟදීම']]
 const SOON = ['වැල් පොලිය සහ කොටස්', 'ගුණෝත්තර ශ්‍රේඪි', 'ත්‍රිකෝණමිතිය', 'න්‍යාස']
@@ -16,7 +16,7 @@ export default function Home({ S, C, act, ready }) {
     : [`ඊළඟ පාඩම: ${C.SKILLS[nx].name}`, P[nx].lv || P[nx].st === 'learn' ? 'දිගටම කරමු' : 'පාඩම පටන් ගන්න', () => act('learn', nx)]
 
   return <>
-    <header className="w head"><div className="who"><h1>ගණිත පියවර</h1>
+    <header className="w head"><div className="who"><Logo size={36} /><h1>ගණිත පියවර</h1>
       <button className="me" aria-label={`${S.name}, ${S.grade} ශ්‍රේණිය. වෙනස් කරන්න`} onClick={() => act('edit')}><b>{S.name}</b><small>{S.grade} ශ්‍රේණිය</small></button></div>
       <nav aria-label="කොටස තෝරන්න">{SECTIONS.map(([id, name, sub]) => <button key={id} disabled={!ready} aria-pressed={open === id} onClick={() => act('section', id)}><b>{name}</b><small>{S.p[id] && open !== id && dueIn(S, id) ? `පුනරීක්ෂණ ${dueIn(S, id)}` : sub || `පාඩම් ${S.p[id].length}`}</small></button>)}</nav></header>
     <main className="w">{S.soon ? <Soon act={act} /> : <>

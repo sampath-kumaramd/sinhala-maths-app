@@ -17,6 +17,7 @@ Last updated 31 December 2026.
 - Ask for the student's name and grade on the first visit.
 - Three sections: basics before O/L (what is taught in grades 6 to 9), grade 10 and grade 11. Grade 11 shows "coming soon" for now.
 - The number pad has separate + and − keys.
+- The logo is white stairs with a yellow flag on green, picked from four drawings on 31 December 2026. It is in `public/icon.svg`.
 - This app has its own repo, public so that GitHub Pages can publish it for free. It is separate from the owner's Grade 10 maths story game (`grade-10-maths`).
 
 ## Assumed, not confirmed
