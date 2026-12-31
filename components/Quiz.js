@@ -5,7 +5,7 @@ import { Art, Maths, Say, Scene, Text, Top, Work } from './parts'
 const TITLE = { diag: 'පරීක්ෂාව', gap: 'හිස්තැන් පුරවන්න', review: 'මිශ්‍ර පුනරීක්ෂණය' }
 
 function Slot({ s, i, signed, act }) {
-  const v = s.val[i] ?? '', neg = v[0] === '−', shown = v === '' ? '' : signed ? (neg ? '− ' + v.slice(1) : '+ ' + v) : v
+  const v = s.val[i] ?? '', bare = v.replace(/^[+−]/, ''), shown = v === '' ? '' : signed ? (v[0] === '−' ? '− ' : '+ ') + bare : v
   return <button className={`slot ${!s.done && s.cur === i ? 'cur' : ''} ${s.mark ? (s.mark[i] ? 'good' : 'bad') : ''}`} aria-label={`පිළිතුරු කොටුව ${i + 1}: ${shown || 'හිස්'}`} onClick={() => act('slot', i)}>{shown || <span className="ph">{signed ? '±' : '?'}</span>}</button>
 }
 // One line of a question: text, `maths`, answer boxes {0} {+0} and fractions with boxes {0}⁄{1}
@@ -27,7 +27,7 @@ export default function Quiz({ S, C, t, act }) {
     const down = e => { if (e.ctrlKey || e.metaKey || e.altKey) return
       const other = e.target.closest?.('button:not(.slot):not(.key)')
       if (e.key === 'Enter' && !other) { e.preventDefault(); act(s.done ? 'next' : 'check') }
-      else if (!s.done) { const c = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' ? '⌫' : e.key === '-' ? '±' : ''
+      else if (!s.done) { const c = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' ? '⌫' : e.key === '-' ? '−' : e.key === '+' ? '+' : ''
         if (c) { e.preventDefault(); act('key', c) }
         else if (/^Arrow(Left|Right)$/.test(e.key)) act('slot', (s.cur + (e.key === 'ArrowRight' ? 1 : s.val.length - 1)) % s.val.length) } }
     addEventListener('keydown', down); return () => removeEventListener('keydown', down)
@@ -50,7 +50,7 @@ export default function Quiz({ S, C, t, act }) {
     <div className="dock"><div className="w">{s.done ? <button className="go" onClick={() => act('next')}>ඉදිරියට</button> : <>
       <div className="row">{s.mode === 'diag' ? <button className="sec" onClick={() => act('skip')}>දන්නේ නැහැ</button> : <button className="sec" onClick={() => act('hint')}>{s.hint < 2 ? 'ඉඟියක්' : 'විසඳුම'}</button>}
         <button className="go" onClick={() => act('check')}>{s.mode === 'diag' ? 'ඊළඟ' : 'පරීක්ෂා කරන්න'}</button></div>
-      <div className="keys">{[...'12345⌫67890±'].map(c => <button key={c} className="key" aria-label={c === '⌫' ? 'මකන්න' : c === '±' ? 'ධන ඍණ ලකුණ මාරු කරන්න' : c} onClick={() => act('key', c)}>{c}</button>)}</div></>}
+      <div className="keys">{[...'12345+⌫67890−'].map(c => <button key={c} className={'key' + (c === '⌫' ? ' del' : /[+−]/.test(c) ? ' sign' : '')} aria-label={{ '⌫': 'මකන්න', '+': 'ධන ලකුණ', '−': 'ඍණ ලකුණ' }[c] || c} onClick={() => act('key', c)}>{c}</button>)}</div></>}
     </div></div>
   </>
 }

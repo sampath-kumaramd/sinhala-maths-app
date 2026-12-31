@@ -47,7 +47,7 @@ main>*+*{margin-top:14px}
 .work{list-style:none;padding:0;display:grid;gap:14px}.work .m{font-size:21px;display:block;white-space:normal;line-height:1.5}.work p .m{font-size:1.08em;display:inline;white-space:nowrap}.work p{color:var(--soft);font-size:15.5px}
 .dock{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px 12px}
 .row{display:flex;gap:10px}.row .go{flex:1}.row .sec{flex:none}
-.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.keys button{background:var(--key);border-radius:10px;font-size:21px;font-weight:600;min-height:48px;padding:0}
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 3px;margin-top:10px}.keys .sign{background:var(--leaf);color:#fff;font-size:26px}.keys .del{grid-row:span 2}.keys button{background:var(--key);border-radius:10px;font-size:21px;font-weight:600;min-height:48px;padding:0}
 .area{display:grid;grid-template-columns:44px 3fr 2fr;grid-template-rows:34px 84px 58px;gap:3px;max-width:330px;text-align:center}.area>*{display:flex;align-items:center;justify-content:center}.area .c{background:var(--leaf);color:#fff}.area .d{background:var(--sun);color:#12312a}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:no-preference){.bob{animation:bob 3s ease-in-out infinite}.hop{animation:hop .5s ease-out 3}.dr{animation:dr 40s linear infinite alternate}@keyframes bob{50%{transform:translateY(-2px)}}@keyframes hop{50%{transform:translateY(-16px)}}@keyframes dr{to{transform:translateX(90px)}}}
